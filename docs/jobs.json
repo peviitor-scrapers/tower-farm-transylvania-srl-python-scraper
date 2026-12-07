@@ -1,0 +1,18 @@
+{
+  "updated_at": "2026-12-07T11:43:29.602287+00:00",
+  "jobs": [
+    {
+      "url": "https://mediere.anofm.ro/app/module/mediere/job/3464821",
+      "title": "ÎNGRIJITOR ANIMALE",
+      "company": "TOWER FARM TRANSYLVANIA SRL",
+      "cif": "37723473",
+      "date": "2026-12-07T11:43:30Z",
+      "status": "scraped",
+      "location": [
+        "Porumbacu de Jos"
+      ],
+      "workmode": "on-site",
+      "expirationdate": "2027-01-20T23:59:59Z"
+    }
+  ]
+}

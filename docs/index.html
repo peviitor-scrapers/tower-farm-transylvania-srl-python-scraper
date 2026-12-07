@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Oferte TOWER FARM TRANSYLVANIA SRL, CUI 37723473, din ANOFM pentru peviitor.ro.">
+  <title>TOWER FARM TRANSYLVANIA SRL — oferte din ANOFM</title>
+  <style>
+    :root{font-family:system-ui,sans-serif;color:#173b3b;background:#f3f7f6;color-scheme:light}
+    *{box-sizing:border-box}body{margin:0}main{max-width:900px;margin:auto;padding:48px 24px}
+    header{border-bottom:1px solid #cbded9;padding-bottom:28px}h1{font-size:clamp(2rem,6vw,3rem);margin:12px 0}
+    h2{margin-bottom:8px}p{line-height:1.6}a{color:#09695e;text-underline-offset:3px}a:hover{color:#073e38}
+    .eyebrow{font-size:.85rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+    .muted{color:#506d68}.links{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:22px}
+    #jobs{display:grid;gap:16px;margin:24px 0}article{padding:24px;background:white;border:1px solid #d5e3df;border-radius:12px}
+    article h3{margin:0 0 12px;font-size:1.2rem}article p{margin:8px 0}.source{font-weight:600;display:inline-block;margin-top:12px}
+    footer{border-top:1px solid #cbded9;margin-top:32px;padding-top:16px;font-size:.9rem}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">peviitor.ro · ANOFM</div>
+    <h1 id="company">TOWER FARM TRANSYLVANIA SRL</h1>
+    <p class="muted">CUI <span id="cif">37723473</span> · Oferte de muncă din sursa publică ANOFM.</p>
+    <nav class="links" aria-label="Linkuri utile">
+      <a href="https://peviitor.ro/#/rezultate?page=1&amp;company=TOWER%20FARM%20TRANSYLVANIA%20SRL">Caută în peviitor</a>
+      <a href="test-results/">Rapoarte teste</a>
+      <a href="https://github.com/peviitor-scrapers/tower-farm-transylvania-srl-python-scraper">Repository GitHub</a>
+    </nav>
+  </header>
+  <section aria-labelledby="offers-title">
+    <h2 id="offers-title">Oferte găsite în ANOFM</h2>
+    <p id="updated" class="muted">Se încarcă ultima verificare…</p>
+    <div id="jobs" aria-live="polite"></div>
+  </section>
+  <footer class="muted">
+    <p>Pentru detalii și disponibilitatea actuală, deschide anunțul ANOFM. Lista reflectă ultima verificare indicată mai sus.</p>
+    <p>Publicăm titlul și linkul ofertei, compania și informațiile de localizare disponibile. Nu publicăm descrieri sau date de contact.</p>
+  </footer>
+</main>
+<script>
+  async function load() {
+    const container = document.getElementById('jobs');
+    try {
+      const responses = await Promise.all(['company.json', 'jobs.json'].map(url => fetch(url)));
+      if (responses.some(response => !response.ok)) throw new Error('Date indisponibile');
+      const [company, snapshot] = await Promise.all(responses.map(response => response.json()));
+      document.getElementById('company').textContent = company.company;
+      document.getElementById('cif').textContent = company.id;
+      const timestamp = new Date(snapshot.updated_at);
+      const date = Number.isNaN(timestamp.getTime()) ? 'nespecificată' : timestamp.toLocaleString('ro-RO', {timeZone:'Europe/Bucharest'});
+      document.getElementById('updated').textContent = `${snapshot.jobs.length} oferte · Ultima verificare: ${date}`;
+      for (const job of snapshot.jobs) {
+        if (!/^https:\/\/mediere\.anofm\.ro\/app\/module\/mediere\/job\/[1-9][0-9]*$/.test(job.url)) continue;
+        const card = document.createElement('article');
+        const title = document.createElement('h3');
+        title.textContent = job.title;
+        card.append(title);
+        const details = document.createElement('p');
+        const modes = {'on-site':'La sediu', 'remote':'La distanță', 'hybrid':'Hibrid'};
+        details.textContent = [...(job.location || []), modes[job.workmode]].filter(Boolean).join(' · ');
+        card.append(details);
+        const link = document.createElement('a');
+        link.href = job.url;
+        link.textContent = 'Vezi anunțul pe ANOFM ↗';
+        link.className = 'source';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        card.append(link);
+        container.append(card);
+      }
+      if (!snapshot.jobs.length) container.textContent = 'Nu au fost găsite oferte active la ultima verificare.';
+    } catch (error) {
+      document.getElementById('updated').textContent = 'Lista ofertelor nu a putut fi încărcată. Consultă sursa ANOFM sau peviitor.ro.';
+    }
+  }
+  load();
+</script>
+</body>
+</html>

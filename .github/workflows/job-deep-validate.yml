@@ -1,0 +1,70 @@
+name: Deep Validate Jobs
+
+on:
+  schedule:
+    - cron: '30 7 * * *'
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: 'Șterge ofertele confirmate ca închise/expirate, numai din auditul acestui scraper'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tower-farm-anofm
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Europe/Bucharest
+      DELETE_CONFIRMED: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.delete) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/cache/restore@v6
+        with:
+          path: data
+          key: tower-farm-state-v1-deep-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            tower-farm-state-v1-
+      - name: Restore confirmed initial publication audit
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          audit = Path('data/uploaded_urls.txt')
+          initial = Path('config/managed-urls.txt').read_text(encoding='utf-8').splitlines()
+          existing = audit.read_text(encoding='utf-8').splitlines() if audit.exists() else []
+          audit.parent.mkdir(parents=True, exist_ok=True)
+          audit.write_text('\n'.join(sorted(set(initial + existing))) + '\n', encoding='utf-8')
+          PY
+      - name: Offline tests
+        run: python -X utf8 -m unittest discover -s tests -v
+      - name: Validate and optionally clean up confirmed jobs
+        shell: bash
+        run: |
+          if [ "$DELETE_CONFIRMED" = "true" ]; then
+            python -X utf8 -m src.validate_jobs --delete
+          else
+            python -X utf8 -m src.validate_jobs --dry-run
+          fi
+      - uses: actions/cache/save@v6
+        if: always()
+        with:
+          path: data
+          key: tower-farm-state-v1-deep-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: deep-validation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: data/deep-validation.json
+          if-no-files-found: ignore
+          retention-days: 30

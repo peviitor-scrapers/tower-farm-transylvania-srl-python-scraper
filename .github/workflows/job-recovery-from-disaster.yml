@@ -1,0 +1,57 @@
+name: Recovery from DISASTER
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Recuperează firma în peviitor dacă lipsește sau are câmpuri necompletate'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tower-farm-anofm
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Europe/Bucharest
+      APPLY_RECOVERY: ${{ inputs.apply }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/cache/restore@v6
+        with:
+          path: data
+          key: tower-farm-state-v1-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            tower-farm-state-v1-
+      - name: Offline tests
+        run: python -X utf8 -m unittest discover -s tests -v
+      - name: Check or recover company core
+        shell: bash
+        run: |
+          if [ "$APPLY_RECOVERY" = "true" ]; then
+            python -X utf8 -m src.recover_company --apply
+          else
+            python -X utf8 -m src.recover_company --dry-run
+          fi
+      - uses: actions/cache/save@v6
+        if: always()
+        with:
+          path: data
+          key: tower-farm-state-v1-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: company-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: data/recovery-report.json
+          if-no-files-found: ignore
+          retention-days: 30

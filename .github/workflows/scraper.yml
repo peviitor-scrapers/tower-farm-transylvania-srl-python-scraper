@@ -1,0 +1,64 @@
+name: Oportunitati si Cariere
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'Publică joburile noi în peviitor'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: tower-farm-anofm
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Europe/Bucharest
+      PUBLISH_JOBS: ${{ (github.event_name == 'workflow_dispatch' && inputs.upload) || (github.event_name == 'schedule' && vars.PEVIITOR_UPLOAD_ENABLED == 'true') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Restore audit and pending state
+        uses: actions/cache/restore@v6
+        with:
+          path: data
+          key: tower-farm-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            tower-farm-state-v1-
+      - name: Offline tests
+        run: python -X utf8 -m unittest discover -s tests -v
+      - name: Run scraper
+        shell: bash
+        run: |
+          if [ "$PUBLISH_JOBS" = "true" ]; then
+            python -X utf8 scraper.py --upload
+          else
+            python -X utf8 scraper.py --dry-run
+          fi
+      - name: Preserve audit and pending state even after failure
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: data
+          key: tower-farm-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Save minimized run report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tower-farm-run-${{ github.run_id }}-${{ github.run_attempt }}
+          path: data/
+          if-no-files-found: ignore
+          retention-days: 7

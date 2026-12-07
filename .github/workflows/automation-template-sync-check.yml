@@ -1,0 +1,28 @@
+name: Template Sync Check
+
+on:
+  schedule:
+    - cron: '15 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Compare reviewed Python template subtree
+        run: python -X utf8 -m scripts.check_template
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: template-sync-${{ github.run_id }}-${{ github.run_attempt }}
+          path: data/template-sync.json
+          if-no-files-found: ignore
+          retention-days: 30
