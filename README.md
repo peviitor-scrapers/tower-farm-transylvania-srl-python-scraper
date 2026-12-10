@@ -39,11 +39,18 @@ python -m src.validate_jobs --dry-run
 
 Publicarea reală și ștergerea cer modurile explicite `--upload` și `--delete`. Datele de lucru sunt în `data/`, exclus din Git.
 
-## Automatizare și prezentare
-
-- **Oportunitati si Cariere**: zilnic 06:00 UTC; upload programat numai cu variabila repository `PEVIITOR_UPLOAD_ENABLED=true`.
-- **Deep Validate Jobs**: zilnic 07:30 UTC, curățare activată; manual, `delete` este implicit false.
-- **Automation Tests**, **GitHub Pages**, **Recovery from DISASTER** și **Template Sync Check** completează verificarea și mentenanța.
-- Pages: **Settings → Pages → Source: GitHub Actions**. About: descrierea firmei, [adresa Pages](https://peviitor-scrapers.github.io/tower-farm-transylvania-srl-python-scraper/) și topics `job-seeker-ro-spider`, `peviitor-ro`.
-
 [Verificări și stadiul publicării](docs/verification.md) · [Mentenanță și audit](docs/maintenance.md) · [Rapoarte HTML](https://peviitor-scrapers.github.io/tower-farm-transylvania-srl-python-scraper/test-results/)
+
+## Licență
+
+Copyright (c) 2026 peviitor-scrapers
+
+Acest proiect este distribuit sub [licența MIT](LICENSE).
+
+## Administrat de
+
+Acest proiect este administrat de [ASOCIAȚIA OPORTUNITĂȚI ȘI CARIERE](https://oportunitatisicariere.ro/) și este folosit pentru colectarea ofertelor de muncă în cadrul proiectului [peviitor.ro](https://peviitor.ro/).
+
+## Declinarea răspunderii
+
+Acest scraper este conceput în scop educațional și pentru agregarea legitimă a ofertelor de muncă de pe piața muncii din România.
